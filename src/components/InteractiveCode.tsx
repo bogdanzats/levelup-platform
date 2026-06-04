@@ -105,7 +105,7 @@ export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
         <div className="flex gap-3">
             <button
                 onClick={checkAnswer}
-                className="flex items-center gap-2.5 rounded-2xl bg-orange-500 px-7 py-3 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-md"
+                className="flex items-center gap-2.5 rounded-2xl bg-orange-500 px-7 py-3 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-md cursor-pointer"
             >
                 <CheckCircle2 className="w-5 h-5" />
                 Check Solution
@@ -113,7 +113,7 @@ export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
             
             <button
                 onClick={() => { setShowHint(!showHint); setUsedHint(true); setShowSolution(false); }}
-                className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
+                className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer"
             >
                 <Lightbulb className="w-4 h-4 text-orange-400" />
                 {showHint ? "Hide Hint" : "Hint (-20 XP)"}
@@ -122,7 +122,7 @@ export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
 
         <button
             onClick={() => { setShowSolution(true); setShowHint(false); }}
-            className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
+            className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer"
         >
             <Eye className="w-4 h-4 text-slate-400" />
             Show Solution (-45 XP)
@@ -149,8 +149,8 @@ export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
                 This will overwrite your code and give you only 5 XP.
             </p>
             <div className="flex gap-3">
-                <button onClick={revealSolution} className="rounded-xl bg-red-600 px-5 py-2 text-sm font-bold text-white hover:bg-red-700">Yes, Show Answer</button>
-                <button onClick={() => setShowSolution(false)} className="rounded-xl bg-slate-700 px-5 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-600">Cancel</button>
+                <button onClick={revealSolution} className="rounded-xl bg-red-600 px-5 py-2 text-sm font-bold text-white hover:bg-red-700 cursor-pointer">Yes, Show Answer</button>
+                <button onClick={() => setShowSolution(false)} className="rounded-xl bg-slate-700 px-5 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-600 cursor-pointer">Cancel</button>
             </div>
         </div>
       )}

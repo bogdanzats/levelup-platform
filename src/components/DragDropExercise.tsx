@@ -167,14 +167,14 @@ export default function DragDropExercise({ exercise }: Props) {
           <button
             onClick={checkAnswer}
             disabled={isCompleted}
-            className="flex items-center gap-2.5 rounded-2xl bg-orange-500 px-7 py-3 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-md disabled:opacity-50"
+            className="flex items-center gap-2.5 rounded-2xl bg-orange-500 px-7 py-3 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-md disabled:opacity-50 cursor-pointer"
           >
             <CheckCircle2 className="w-5 h-5" />
             Check Solution
           </button>
           <button
             onClick={() => { setShowHint(!showHint); setUsedHint(true) }}
-            className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
+            className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer"
           >
             <Lightbulb className="w-4 h-4 text-orange-400" />
             {showHint ? "Hide Hint" : "Hint (-40% XP)"}
@@ -182,7 +182,7 @@ export default function DragDropExercise({ exercise }: Props) {
         </div>
         <button
           onClick={reset}
-          className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
+          className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
           Reset

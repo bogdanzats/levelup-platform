@@ -56,7 +56,7 @@ export default function LessonPageClient({ sections, levelLabel, goalText, cours
         <div key={category} className="flex flex-col gap-2">
           <button
             type="button"
-            className="flex w-full items-center justify-between rounded-2xl bg-muted px-4 py-3 text-left text-sm font-semibold text-foreground hover:bg-accent transition-colors"
+            className="flex w-full items-center justify-between rounded-2xl bg-muted px-4 py-3 text-left text-sm font-semibold text-foreground hover:bg-accent transition-colors cursor-pointer"
             onClick={() => setOpenCategory(openCategory === category ? "" : category)}
           >
             <span>{category}</span>
@@ -115,7 +115,7 @@ export default function LessonPageClient({ sections, levelLabel, goalText, cours
             <button
               type="button"
               onClick={() => setMobileNavOpen((v) => !v)}
-              className="flex w-full items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground shadow-sm"
+              className="flex w-full items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground shadow-sm cursor-pointer"
             >
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-orange-500" />
