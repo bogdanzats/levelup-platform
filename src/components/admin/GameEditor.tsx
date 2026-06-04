@@ -127,7 +127,7 @@ export default function GameEditor({ value, onChange }: Props) {
       <button
         type="button"
         onClick={addQuestion}
-        className="flex items-center gap-2 text-sm text-orange-500 hover:text-orange-600 font-medium transition-colors"
+        className="flex items-center gap-2 text-sm text-orange-500 hover:text-orange-600 font-medium transition-colors cursor-pointer"
       >
         <Plus className="w-4 h-4" />
         Add Question

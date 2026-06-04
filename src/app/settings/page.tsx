@@ -19,8 +19,8 @@ const settingsSections = [
           <div className="rounded-2xl border border-muted/20 bg-foreground/80 p-4 text-sm text-background">********</div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Change password</button>
-          <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20">Update email</button>
+          <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 cursor-pointer">Change password</button>
+          <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20 cursor-pointer">Update email</button>
         </div>
       </div>
     ),
@@ -41,8 +41,8 @@ const settingsSections = [
           <p className="text-sm text-muted-foreground">Trigger alerts on your mobile device for new messages.</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Manage channels</button>
-          <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20">Mute all</button>
+          <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 cursor-pointer">Manage channels</button>
+          <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20 cursor-pointer">Mute all</button>
         </div>
       </div>
     ),
@@ -63,8 +63,8 @@ const settingsSections = [
           <div className="rounded-2xl border border-muted/20 bg-foreground/80 p-4 text-sm text-background">3 apps have access</div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Review permissions</button>
-          <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20">Privacy policy</button>
+          <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 cursor-pointer">Review permissions</button>
+          <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20 cursor-pointer">Privacy policy</button>
         </div>
       </div>
     ),
@@ -85,8 +85,8 @@ const settingsSections = [
   //         <div className="rounded-2xl border border-muted/20 bg-white p-4 text-sm text-foreground">Medium</div>
   //       </div>
   //       <div className="flex flex-col gap-3 sm:flex-row">
-  //         <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Switch theme</button>
-  //         <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20">Text size</button>
+  //         <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 cursor-pointer">Switch theme</button>
+  //         <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20 cursor-pointer">Text size</button>
   //       </div>
   //     </div>
   //   ),
@@ -107,8 +107,8 @@ const settingsSections = [
           <div className="rounded-2xl border border-muted/20 bg-foreground/80 p-4 text-sm text-background">Not connected</div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <button className="rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Connect service</button>
-          <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20">Manage apps</button>
+          <button className="rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 cursor-pointer">Connect service</button>
+          <button className="rounded-xl border border-muted/20 px-4 py-2 text-sm text-foreground transition hover:bg-muted/20 cursor-pointer">Manage apps</button>
         </div>
       </div>
     ),

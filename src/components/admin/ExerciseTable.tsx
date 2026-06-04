@@ -101,11 +101,11 @@ export default function ExerciseTable({ initialExercises }: { initialExercises: 
                           <button
                             disabled={isPending}
                             onClick={() => handleDelete(ex.id)}
-                            className="text-red-500 hover:text-red-600 text-xs font-semibold"
+                            className="text-red-500 hover:text-red-600 text-xs font-semibold cursor-pointer"
                           >
                             Yes
                           </button>
-                          <button onClick={() => setConfirmId(null)} className="text-muted-foreground text-xs">No</button>
+                          <button onClick={() => setConfirmId(null)} className="text-muted-foreground text-xs cursor-pointer">No</button>
                         </div>
                       ) : (
                         <button

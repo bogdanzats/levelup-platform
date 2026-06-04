@@ -63,14 +63,14 @@ function UserRow({ user, onRefresh }: { user: AdminUser; onRefresh: () => void }
                 onKeyDown={(e) => { if (e.key === "Enter") handleRename(); if (e.key === "Escape") setEditing(false) }}
                 className="border border-border rounded px-2 py-0.5 text-sm w-32 bg-background text-foreground"
               />
-              <button onClick={handleRename} className="text-green-500 hover:text-green-600"><Check size={14} /></button>
-              <button onClick={() => setEditing(false)} className="text-muted-foreground hover:text-foreground"><X size={14} /></button>
+              <button onClick={handleRename} className="text-green-500 hover:text-green-600 cursor-pointer"><Check size={14} /></button>
+              <button onClick={() => setEditing(false)} className="text-muted-foreground hover:text-foreground cursor-pointer"><X size={14} /></button>
             </div>
           ) : (
             <>
               <span className="font-medium text-foreground">{user.name}</span>
               {user.isPremium && <Crown size={14} className="text-orange-500" />}
-              <button onClick={() => setEditing(true)} className="text-muted-foreground/40 hover:text-muted-foreground ml-1"><Pencil size={12} /></button>
+              <button onClick={() => setEditing(true)} className="text-muted-foreground/40 hover:text-muted-foreground ml-1 cursor-pointer"><Pencil size={12} /></button>
             </>
           )}
         </div>
@@ -141,7 +141,7 @@ function UserRow({ user, onRefresh }: { user: AdminUser; onRefresh: () => void }
               >
                 Yes
               </button>
-              <button onClick={() => setConfirmDelete(false)} className="text-muted-foreground hover:text-foreground text-xs">No</button>
+              <button onClick={() => setConfirmDelete(false)} className="text-muted-foreground hover:text-foreground text-xs cursor-pointer">No</button>
             </div>
           ) : (
             <button

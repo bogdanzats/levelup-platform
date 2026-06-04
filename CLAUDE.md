@@ -3,6 +3,9 @@
 ## Language Rule
 All code, comments, console messages, and UI text must be in **English**.
 
+## UI Rule
+Every `<button>` element must have `cursor-pointer` in its className. No exceptions.
+
 # LevelUp — Project Architecture
 
 ## Stack
