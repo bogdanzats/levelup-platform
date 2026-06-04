@@ -4,7 +4,7 @@
 
 An interactive coding learning platform. Students complete exercises, earn XP, and level up as they progress through lessons.
 
-**Live demo:** _coming soon_
+**Live demo:** https://levelup-platform.vercel.app/
 
 ---
 
