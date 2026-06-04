@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ExerciseType {
+  BUG_FIX
+  DRAG_DROP
+  GAME
+  PROJECT
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  name          String
+  password      String
+  level         Int        @default(1)
+  xp            Int        @default(0)
+  role          Role       @default(USER)
+  isPremium     Boolean    @default(false)
+  deactivatedAt DateTime?
+  activities    Activity[]
+  completedExercise CompletedExercise[]
+}
+
+model Activity {
+  id      String   @id @default(cuid())
+  userId  String
+  date    DateTime @default(now()) @db.Date
+  minutes Int      @default(0)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model CompletedExercise {
+  id          String   @id @default(cuid())
+  userId      String
+  exerciseId  String
+  completedAt DateTime @default(now())
+  users       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exerciseId])
+}
+
+model Exercise {
+  id         String       @id @default(cuid())
+  lessonSlug String
+  sectionId  String
+  type       ExerciseType @default(BUG_FIX)
+  order      Int          @default(0)
+  task       String
+  hintText   String       @default("")
+  xpReward   Int          @default(50)
+  content    Json
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model ContentBlock {
+  id         String   @id @default(cuid())
+  lessonSlug String
+  sectionId  String
+  order      Int      @default(0)
+  title      String?
+  body       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

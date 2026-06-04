@@ -48,7 +48,7 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
+    --background: oklch(93.86% 0.00213 14.438);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
@@ -63,7 +63,7 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
+    --border: oklch(28.094% 0.00003 271.152);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
     --chart-1: oklch(0.87 0 0);
@@ -116,14 +116,26 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Sonner close button — top-right, no background */
+[data-sonner-toast] [data-close-button] {
+  right: 1px !important;
+  left: auto !important;
+  top: 14px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
     }
+  html {
+    font-size: 110%;
+    scroll-behavior: smooth;
+    @apply font-sans;
+    }
   body {
     @apply bg-background text-foreground;
-    }
-  html {
-    @apply font-sans;
     }
 }

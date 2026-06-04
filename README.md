@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LevelUp
 
-## Getting Started
+An interactive coding learning platform. Students complete exercises, earn XP, and level up as they progress through lessons.
 
-First, run the development server:
+**Live demo:** _coming soon_
+
+---
+
+## What it does
+
+Students go through structured lessons and complete exercises in three formats:
+
+- **Bug Fix** — broken code is shown in a live editor, the student fixes it and submits
+- **Drag & Drop** — answer chips are dragged into blanks inside a code snippet
+- **Quiz** — multiple choice questions, one at a time, with instant feedback after each answer
+
+Correct answers earn XP. Using a hint reduces the reward. Completing an exercise is recorded permanently — revisiting a lesson shows it as already done.
+
+The header shows the current level, which is calculated from total XP (every 100 XP = 1 level).
+
+Admins get a separate panel where they can manage users and create or edit exercises through a UI — no need to touch JSON manually.
+
+---
+
+## Tech stack
+
+- **Next.js 16** with App Router and Server Actions — no separate API, all data logic lives in server actions
+- **React 19** + **TypeScript** + **Tailwind CSS v4**
+- **PostgreSQL** hosted on Supabase, accessed through **Prisma 7**
+- **Zustand** for client-side user state (XP, level, completed exercise IDs)
+- **JWT** via jose for session cookies, **bcryptjs** for password hashing
+- **shadcn/ui** for base components, **Framer Motion** for animations
+- **sonner** for toast notifications
+
+---
+
+## Running locally
+
+You'll need a PostgreSQL database — the easiest way is a free Supabase project.
+
+Clone the repo and install dependencies:
+
+```bash
+git clone https://github.com/your-username/levelup.git
+cd levelup
+npm install
+```
+
+Create a `.env` file — see `.env.example` for the required variables. You need two URLs from your Supabase project (Settings → Database → Connection string): the pooled URL for runtime and the direct URL for migrations.
+
+Run the database migration and seed:
+
+```bash
+npx prisma migrate dev
+npx tsx prisma/seed.ts
+```
+
+Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs at [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Getting admin access
 
-## Learn More
+Register a normal account first, then run this in your Supabase SQL editor:
 
-To learn more about Next.js, take a look at the following resources:
+```sql
+UPDATE "User" SET role = 'ADMIN' WHERE email = 'your@email.com';
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Log out and back in — the Admin Panel link will appear in the profile dropdown.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Project layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Server actions handle all data mutations and live in `src/app/actions/`. Lesson pages are async server components that fetch exercises and content blocks from the database and pass them down to a shared client component. The three exercise renderers (`InteractiveCode`, `DragDropExercise`, `GameExercise`) are client components that manage their own interaction state and call `completeExerciseAction` on success.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Admin routes are protected at two levels: the middleware checks the JWT on every `/admin/*` request without hitting the database, and each admin server action calls `requireAdmin()` which verifies the role in the database.
