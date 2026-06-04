@@ -1,5 +1,7 @@
 # LevelUp
 
+> **This is a portfolio/demo project.** The platform UI and all systems are fully functional, but there is no real course content — exercises are added manually through the admin panel and serve only as examples.
+
 An interactive coding learning platform. Students complete exercises, earn XP, and level up as they progress through lessons.
 
 **Live demo:** _coming soon_
