@@ -67,8 +67,8 @@ ContentBlock      — id, lessonSlug, sectionId, order (Int), title (String?), b
 
 ## Premium Badge
 - `isPremium: boolean` on User model
-- `src/components/PremiumBadge.tsx` — Crown icon (lucide-react)
-- Shown in: `src/app/profile/page.tsx` (next to name), admin UserTable
+- `src/components/PremiumBadge.tsx` — gold-tinted **pill** ("PREMIUM" + Crown, amber→orange gradient). Props: `size` (icon size) and `iconOnly` (renders a bare crown for compact spots)
+- Shown in: `src/app/profile/page.tsx` (full pill next to name), admin UserTable (raw `Crown` icon, not this component)
 - Zustand store includes `isPremium`; loaded via `getUserAction()`
 - Header shows a gold "Premium" button (Crown icon, yellow→orange gradient) **only when `!isPremium`** — currently a stub with no action
 
@@ -121,6 +121,11 @@ type SectionBlock  = TextBlock | ExerciseBlock
 - Previously hardcoded 50/30/5. The seed sets BUG_FIX `xpReward: 50`, so legacy behaviour is unchanged (50/30/5) — but BUG_FIX rewards are now admin-configurable like the other types.
 - `completeExerciseAction(exerciseId, reward)` signature is unchanged; only the `reward` computation changed.
 
+### DRAG_DROP mechanics & validation (IMPORTANT):
+- Correctness is by **string value**, not by chip position: `checkAnswer` compares each `slots[blankId]` to that blank's `answer`. The "correct place" for an answer is set per blank in the editor's **"Correct answers per blank"** block (which only appears after "Detect blanks from template"). `options` is just the draggable pool (correct answers + distractors); their order is irrelevant. Implication: answers should be unique strings — duplicate answer values across blanks are indistinguishable.
+- **Empty-`every` guard**: `exercise.blanks.every(...)` is vacuously `true` on an empty array, so a template with **no** `{{blank-N}}` placeholders used to auto-complete and award XP. `DragDropExercise.checkAnswer` now requires `exercise.blanks.length > 0`. Keep this guard.
+- **Admin-side validation**: `ExerciseForm.validateContent()` blocks saving a malformed exercise and shows the reason. DRAG_DROP must have ≥1 placeholder, all placeholders detected, every blank answered, and every answer present in `options` (so it's draggable). GAME must have ≥1 question with non-empty text and options. `DragDropEditor` also shows an inline amber warning when a template has no / undetected blanks.
+
 ### order field scope:
 `order` is scoped per `lessonSlug + sectionId`. Each section has its own independent numbering starting from 0.
 
@@ -133,6 +138,20 @@ The lesson experience was redesigned to match the landing page's "Duolingo meets
 - **Reward moment**: success/claim uses `RewardBanner` (XP `XpCountUp` + `SparkBurst`), wrong answers trigger `useShake`. Reward/error banners use `role=status`/`aria-live`. Confident copy, no exclamation marks.
 - **Tokens** (match landing): `zinc-*` grays (not `slate-*`), borders `border-black/10 dark:border-white/10` (never the bare `border` token), single orange accent as `bg-orange-500/10` + `border-orange-500/20` + mono text, `font-mono` eyebrows (`// section`), `tabular-nums` for all numbers, tinted orange shadows, Tailwind v4 gradients use `bg-linear-*` (not `bg-gradient-*`).
 - All new motion uses Framer Motion gated on `useReducedMotion()`; every `<button>` keeps `cursor-pointer`.
+
+## Profile Page Visual Language (redesign)
+`src/app/profile/page.tsx` was rebuilt to match the landing/lesson language and intentionally **mirrors the HeroHud** (it's the same player data):
+- Mono eyebrow (`// profile`), sentence-case heading, squircle avatar with mono initials in an orange tint.
+- A player panel on a product surface (`border-black/10 dark:border-white/10`, tinted orange shadow — **not** the bare `border` token, **not** `bg-card border shadow-sm`) with an **XP-to-next-level bar** (`xp % 100`) and a mono `tabular-nums` stat strip (total xp · exercises · next lvl in). Single orange accent (no second yellow/trophy accent).
+- Sections separated by a local `GlowDivider`, not hairlines. Weekly activity bars animate via `transform`/`scaleY` gated on `useReducedMotion()`; the data is hardcoded **sample** data (real per-day `Activity` tracking isn't wired) and is labelled as such — don't claim it's live.
+- Level is still derived from xp in the store; never read `User.level`.
+
+## Admin UI Visual Language (redesign)
+Internal tool — **clarity over flash**, but same tokens as the rest of the product:
+- Surfaces use `border-black/10 dark:border-white/10` + soft tinted shadows (never `border-border`/`bg-muted`/`shadow-sm`/`slate-*`); page headers carry a mono eyebrow + `tabular-nums` count.
+- **Single accent**: exercise type badges are one neutral chip (no per-type rainbow); user status is a quiet colored dot + label; the only brand color is orange. Semantic action colors (red delete, emerald activate, yellow deactivate) are allowed on icon hovers.
+- All numbers `tabular-nums`/`font-mono`; inputs share one focus style (`focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20`); the DragDrop preview is a `zinc-950` console (matches `ExerciseFrame`).
+- **Every `<button>` must keep `cursor-pointer`** (hard rule — this was previously violated across admin and is now fixed); interactive elements get hover + `active:scale` feedback. Motion stays subtle (no entrance animations) since it's a tool.
 
 ## GraphQL API (`src/app/api/graphql/route.ts`)
 - Built with **graphql-yoga**, accessible at `/api/graphql` (GraphiQL playground available in browser)
