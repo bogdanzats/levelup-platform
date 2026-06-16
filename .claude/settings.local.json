@@ -1,6 +1,11 @@
 {
   "permissions": {
     "allow": [
+      "Bash(xargs grep *)",
+      "Bash(npx prisma *)",
+      "Bash(npx tsx *)",
+      "Bash(npx tsc *)",
+      "Bash(npx next *)",
       "Bash(npm install *)"
     ]
   }

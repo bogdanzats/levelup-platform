@@ -8,14 +8,15 @@ export default async function AdminExercisesPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-end justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Exercises</h1>
-          <p className="text-muted-foreground text-sm mt-1">{exercises.length} total exercises</p>
+          <p className="font-mono text-xs text-orange-500">{"// exercises"}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">Exercises</h1>
+          <p className="mt-1 font-mono text-sm text-muted-foreground tabular-nums">{exercises.length} total</p>
         </div>
         <Link
           href="/admin/exercises/new"
-          className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+          className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_24px_-10px_rgba(249,115,22,0.6)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-orange-600 active:scale-[0.98]"
         >
           <Plus size={16} /> Add Exercise
         </Link>

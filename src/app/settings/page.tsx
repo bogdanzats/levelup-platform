@@ -1,8 +1,9 @@
 ﻿"use client"
 
 import { useState } from "react"
+import { useUserStore } from "@/store/useUserStore"
 
-const settingsSections = [
+const getSettingsSections = (email: string | null) => [
   {
     id: "account",
     label: "Account",
@@ -12,7 +13,7 @@ const settingsSections = [
       <div className="space-y-5">
         <div className="space-y-2">
           <p className="text-sm text-foreground/80">Email</p>
-          <div className="rounded-2xl border border-muted/20 bg-foreground/80 p-4 text-sm text-background">user@example.com</div>
+          <div className="rounded-2xl border border-muted/20 bg-foreground/80 p-4 text-sm text-background">{email}</div>
         </div>
         <div className="space-y-2">
           <p className="text-sm text-foreground/80">Password</p>
@@ -116,6 +117,8 @@ const settingsSections = [
 ]
 
 export default function SettingsPage() {
+  const email = useUserStore((state) => state.email)
+  const settingsSections = getSettingsSections(email)
   const [activeSection, setActiveSection] = useState(settingsSections[0].id)
   const currentSection = settingsSections.find((section) => section.id === activeSection)
 

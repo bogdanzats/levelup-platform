@@ -62,8 +62,42 @@ export default function ExerciseForm({ initial }: { initial?: ExerciseData }) {
     try { return JSON.parse(rawJson) } catch { return {} }
   }
 
+  // Returns an error message if the content is unsolvable, or null when it's valid.
+  function validateContent(): string | null {
+    if (!sectionId) return "Please select a section."
+
+    if (type === "DRAG_DROP") {
+      const templateIds = [...dragDrop.template.matchAll(/\{\{(blank-\d+)\}\}/g)].map((m) => m[1])
+      if (templateIds.length === 0) return "Drag & Drop needs at least one {{blank-N}} placeholder in the template."
+
+      const covered = new Set(dragDrop.blanks.map((b) => b.id))
+      if (templateIds.some((id) => !covered.has(id))) {
+        return 'Template has blanks that aren\'t set up yet. Click "Detect blanks from template".'
+      }
+
+      const noAnswer = dragDrop.blanks.find((b) => !b.answer.trim())
+      if (noAnswer) return `Blank "${noAnswer.id}" has no correct answer.`
+
+      const notDraggable = dragDrop.blanks.find((b) => !dragDrop.options.includes(b.answer))
+      if (notDraggable) return `Answer "${notDraggable.answer}" must also be added as a draggable option, or the blank can't be solved.`
+    }
+
+    if (type === "GAME") {
+      if (gameContent.questions.length === 0) return "Add at least one question."
+      const blankQ = gameContent.questions.findIndex((q) => !q.question.trim())
+      if (blankQ !== -1) return `Question ${blankQ + 1} has no text.`
+      const emptyOpt = gameContent.questions.findIndex((q) => q.options.some((o) => !o.trim()))
+      if (emptyOpt !== -1) return `Question ${emptyOpt + 1} has an empty option.`
+    }
+
+    return null
+  }
+
   function handleSubmit() {
     setError("")
+    const validationError = validateContent()
+    if (validationError) { setError(validationError); return }
+
     const content = buildContent()
     startTransition(async () => {
       const payload = { lessonSlug, sectionId, type, order, task, hintText, xpReward, content }
@@ -79,11 +113,11 @@ export default function ExerciseForm({ initial }: { initial?: ExerciseData }) {
     })
   }
 
-  const inputCls = "w-full border border-border rounded-lg px-3 py-2 text-sm bg-background text-foreground outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-  const labelCls = "block text-sm font-medium text-foreground mb-1"
+  const inputCls = "w-full rounded-lg border border-black/10 bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-white/15"
+  const labelCls = "mb-1 block text-sm font-medium text-foreground"
 
   return (
-    <div className="bg-card rounded-xl shadow-sm border border-border p-6 space-y-5 max-w-2xl">
+    <div className="max-w-2xl space-y-5 rounded-xl border border-black/10 bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_40px_-28px_rgba(249,115,22,0.25)] dark:border-white/10">
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className={labelCls}>Lesson</label>
@@ -134,8 +168,8 @@ export default function ExerciseForm({ initial }: { initial?: ExerciseData }) {
         <input type="text" value={hintText} onChange={(e) => setHintText(e.target.value)} className={inputCls} placeholder="Optional hint shown on request" />
       </div>
 
-      <div className="border-t border-border pt-5">
-        <p className="text-sm font-semibold text-foreground mb-3">Exercise content</p>
+      <div className="border-t border-black/10 pt-5 dark:border-white/10">
+        <p className="mb-3 text-sm font-semibold text-foreground">Exercise content</p>
 
         {type === "BUG_FIX" && (
           <div className="space-y-3">
@@ -173,14 +207,14 @@ export default function ExerciseForm({ initial }: { initial?: ExerciseData }) {
           type="button"
           onClick={handleSubmit}
           disabled={isPending}
-          className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-lg text-sm font-semibold disabled:opacity-60 transition-colors"
+          className="cursor-pointer rounded-lg bg-orange-500 px-5 py-2 text-sm font-semibold text-white shadow-[0_8px_24px_-10px_rgba(249,115,22,0.6)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-orange-600 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60"
         >
           {isPending ? "Saving..." : initial?.id ? "Update Exercise" : "Create Exercise"}
         </button>
         <button
           type="button"
           onClick={() => router.push("/admin/exercises")}
-          className="bg-muted hover:bg-accent text-foreground px-5 py-2 rounded-lg text-sm font-medium transition-colors border border-border"
+          className="cursor-pointer rounded-lg border border-black/10 px-5 py-2 text-sm font-medium text-foreground transition-all duration-200 hover:bg-black/5 active:scale-[0.98] dark:border-white/15 dark:hover:bg-white/5"
         >
           Cancel
         </button>

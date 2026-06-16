@@ -18,8 +18,27 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LEVELUP",
-  description: "Gamified Roadmap for Developers",
+  title: {
+    default: "LevelUp — Gamified Roadmap for Developers",
+    template: "%s | LevelUp",
+  },
+  description: "LevelUp transforms your coding journey into an RPG adventure. Complete exercises, earn XP, and level up your developer skills.",
+  keywords: ["coding", "learning", "gamified", "developer", "React", "Next.js", "TypeScript"],
+  authors: [{ name: "Bodya" }],
+  openGraph: {
+    title: "LevelUp — Gamified Roadmap for Developers",
+    description: "Complete exercises, earn XP, and level up your developer skills.",
+    url: "https://levelup-platform.vercel.app",
+    siteName: "LevelUp",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LevelUp — Gamified Roadmap for Developers",
+    description: "Complete exercises, earn XP, and level up your developer skills.",
+  },
+  metadataBase: new URL("https://levelup-platform.vercel.app"),
 };
 
 export default function RootLayout({

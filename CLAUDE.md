@@ -13,6 +13,7 @@ Every `<button>` element must have `cursor-pointer` in its className. No excepti
 - **React 19**, **TypeScript**, **Tailwind CSS v4**
 - **Prisma 7** + **PostgreSQL** (Supabase) — config lives in `prisma.config.ts`, NOT in `schema.prisma`
 - **Zustand** — client-side user state (`src/store/useUserStore.ts`)
+- **graphql-yoga** — GraphQL API endpoint at `/api/graphql` (see below)
 - **jose** — JWT signing for session cookies
 - **bcryptjs** — password hashing
 - **sonner** — toast notifications (login/register/logout); `<Toaster>` mounted in `src/app/layout.tsx`
@@ -82,10 +83,11 @@ ContentBlock      — id, lessonSlug, sectionId, order (Int), title (String?), b
 | `src/app/actions/admin.ts` | All admin server actions (user + exercise management) |
 | `src/store/useUserStore.ts` | Client state: id, xp, level, name, email, isPremium, completedIds, isLoaded |
 | `src/config/lessonSections.ts` | Static section config (no exercises) — shared by lesson pages and admin ExerciseForm |
-| `src/components/LessonPageClient.tsx` | Shared client component for all lesson pages (sidebar + content rendering) |
+| `src/components/LessonPageClient.tsx` | Shared client component for all lesson pages (quest-map sidebar + content stream rendering) |
 | `src/components/InteractiveCode.tsx` | BUG_FIX exercise renderer |
 | `src/components/DragDropExercise.tsx` | DRAG_DROP exercise renderer (HTML5 DnD API) |
-| `src/components/GameExercise.tsx` | GAME exercise renderer (multi-choice quiz, per-question feedback, retry/claim flow) |
+| `src/components/GameExercise.tsx` | GAME exercise renderer (multi-choice quiz, select→confirm→reveal, retry/claim flow) |
+| `src/components/RewardEffects.tsx` | Shared lesson-UI primitives: `XpCountUp`, `SparkBurst`, `RewardBanner`, `ErrorBanner`, `useShake`, `ExerciseFrame`, `TaskHeader`, `CompletedCard` (all motion gated on `useReducedMotion`) |
 | `src/components/PremiumBadge.tsx` | Crown icon for premium users |
 | `src/components/admin/` | AdminSidebar, UserTable, ExerciseTable, ExerciseForm, DragDropEditor, GameEditor, ContentBlockForm, ContentBlockTable |
 | `prisma.config.ts` | DB connection URL for Prisma CLI — uses `DIRECT_URL` for migrations |
@@ -104,26 +106,74 @@ type TextBlock    = { kind: "text";     id; order; title?; body }
 type ExerciseBlock = { kind: "exercise"; order } & ExerciseForClient
 type SectionBlock  = TextBlock | ExerciseBlock
 ```
-- Render dispatches on `block.kind` first: `"text"` → styled card; `"exercise"` → dispatch on `block.type`
+- Render dispatches on `block.kind` first: `"text"` → accent-bar note block (left orange glow bar, no card); `"exercise"` → dispatch on `block.type`
 - `completeExerciseAction(exerciseId, reward)` prevents re-completion via unique constraint
 
 ### GAME exercise mechanics:
 - Content: `{ questions: [{question, code?, options: [A,B,C,D], correct: 0-3}] }`
-- Student goes through questions one by one; immediate correct/wrong feedback per question
-- Result screen shows score; student can retry free (before claiming) or "Claim XP" (locks permanently)
+- Two-step per question: click an option (selection highlight only, no judgement) → **Confirm** button reveals correct/wrong + per-question feedback (`revealed` state). Confirm is disabled until an option is picked.
+- Result screen shows score; student can retry free (before claiming) or "Claim XP" (locks permanently; fresh claim shows a celebratory `RewardBanner`, revisits show `CompletedCard`)
 - XP = `floor(xpReward * correctCount / total)`, −40% if hint was used
 - Admin creates/edits via `GameEditor` component (no raw JSON needed)
+
+### BUG_FIX reward (IMPORTANT — changed):
+- `InteractiveCode` now **derives reward from `xpReward`** (passed through the `LessonPageClient` dispatch): full `xpReward` on a clean solve, `floor(xpReward*0.6)` (−40%) if a hint was used, `floor(xpReward*0.1)` (min 1) if the solution was revealed.
+- Previously hardcoded 50/30/5. The seed sets BUG_FIX `xpReward: 50`, so legacy behaviour is unchanged (50/30/5) — but BUG_FIX rewards are now admin-configurable like the other types.
+- `completeExerciseAction(exerciseId, reward)` signature is unchanged; only the `reward` computation changed.
 
 ### order field scope:
 `order` is scoped per `lessonSlug + sectionId`. Each section has its own independent numbering starting from 0.
 
+## Lesson UI Visual Language (redesign)
+The lesson experience was redesigned to match the landing page's "Duolingo meets LeetCode" direction. Key conventions when touching `LessonPageClient` or the three renderers:
+- **Flat full-bleed page, NOT cards.** The lesson page is an open two-pane layout (quest-map rail + content stream) on the background — no wrapping content card. Blocks are separated by **glow dividers** (`GlowDivider`: a faint orange gradient line + blurred bloom) and accent bars, **never** by gray hairline borders. Only buttons and the dark exercise consoles are rounded.
+- **`GlowDivider` is rendered conditionally** — only before a block that actually exists (e.g. `{!!activeSection.blocks?.length && <GlowDivider />}`), so overview sections with no exercises don't show an empty gap between two dividers.
+- **Quest-map sidebar**: vertical path with `SectionNode` states (done / current-pulsing / upcoming) + dashed connector + per-section `done/total` + per-category progress bar, all derived from `useUserStore().completedIds`. Whole-level progress shown in the header band.
+- **Exercise renderers** are dark `zinc-950` "console" panels (traffic-light chrome) via the shared `ExerciseFrame` — these are intentional focal surfaces, not the "cards" that were removed.
+- **Reward moment**: success/claim uses `RewardBanner` (XP `XpCountUp` + `SparkBurst`), wrong answers trigger `useShake`. Reward/error banners use `role=status`/`aria-live`. Confident copy, no exclamation marks.
+- **Tokens** (match landing): `zinc-*` grays (not `slate-*`), borders `border-black/10 dark:border-white/10` (never the bare `border` token), single orange accent as `bg-orange-500/10` + `border-orange-500/20` + mono text, `font-mono` eyebrows (`// section`), `tabular-nums` for all numbers, tinted orange shadows, Tailwind v4 gradients use `bg-linear-*` (not `bg-gradient-*`).
+- All new motion uses Framer Motion gated on `useReducedMotion()`; every `<button>` keeps `cursor-pointer`.
+
+## GraphQL API (`src/app/api/graphql/route.ts`)
+- Built with **graphql-yoga**, accessible at `/api/graphql` (GraphiQL playground available in browser)
+- Runs `--webpack` dev server (Turbopack disabled — was causing panics)
+- Schema queries: `platformStats`, `users`, `user(id: String!)`
+- `platformStats` — returns `totalUsers`, `totalExercises`, `totalCompletions` (counts from DB)
+- `users` — returns all users `{ id, name, email }`
+- `user(id)` — returns single user by cuid
+
+## Home Page Architecture (`src/app/page.tsx`)
+- `page.tsx` is an **async Server Component** (no `"use client"`) — "Quest Map" landing: asymmetric hero (left copy + HeroHud), zig-zag level cards on a dashed connector line, About section with a CSS terminal mock
+- Each level card's `REWARD: N XP` is **computed from the DB**, not hardcoded: `page.tsx` queries `prisma.exercise` for the three lesson slugs and sums each exercise's `xpReward` per `lessonSlug` (max obtainable = sum of `xpReward`, since BUG_FIX now honors `xpReward` too). Uses `export const revalidate = 3600` (ISR) to avoid Supabase cold-start cost. `LEVELS` entries carry a `slug` field for this lookup.
+- page.tsx must NOT render `<main>` (layout.tsx already wraps children in one); anchors `id="first-card"` (level 1 card) and `id="about"` are required by Header scroll buttons
+- Landing never uses the bare `border` token (global `--border` is near-black); borders use explicit values like `border-black/10 dark:border-white/10`
+- Interactive parts extracted into separate client components:
+  - `src/components/StartJourneyButton.tsx` — modal open + scroll logic + useUserStore (orange CTA restyle; logic unchanged)
+  - `src/components/HeroHud.tsx` — player HUD card; reads useUserStore (name, email, xp, derived level, completedIds), falls back to demo data when `!isLoaded`. Hover: card shifts left-down while the "+100 XP" chip slides out from behind. On scroll past the hero (IntersectionObserver) it folds and docks as a draggable badge on a ribbon at top-right (`fixed z-5`, under the `z-10` header); full click expands the badge into a compact panel (close: ✕ / Escape / outside click)
+  - `src/components/RevealOnScroll.tsx` — generic whileInView reveal wrapper (direction up/left/right, delay-based stagger, `once: true`)
+  - `src/components/ScrollToTopButton.tsx` — scroll visibility + ArrowToTop
+- `src/components/AnimatedTagline.tsx` was retired and deleted in the redesign (hero tagline replaced by the h1 + HeroHud)
+- All Framer Motion components on the landing must respect `prefers-reduced-motion` via `useReducedMotion()`; CSS animations use the `motion-safe:` prefix
+
+## Lesson Pages Caching
+- All three lesson pages use `export const revalidate = 3600` (ISR, 1-hour cache)
+- Previously used `force-dynamic` (SSR every request) — caused 6-12s load times due to Supabase cold starts
+
+## Admin UserTable — Level Display
+- Level shown as `Math.floor(user.xp / 100) + 1` — NOT `user.level` from DB
+- DB `level` column is not kept in sync; never trust it on the client
+
+## SEO
+- Global metadata in `src/app/layout.tsx`: title template, description, keywords, OpenGraph, Twitter card
+- `metadataBase` set to production URL for absolute OG image URLs
+
 ## Env Variables (`.env`)
 ```
-DATABASE_URL   — pooled Supabase URL (used by PrismaClient at runtime via PrismaPg adapter)
-DIRECT_URL     — direct Supabase URL (used by prisma.config.ts for migrations)
-SESSION_SECRET — secret for JWT signing (set in production, has fallback for dev)
+DATABASE_URL      — pooled Supabase URL (used by PrismaClient at runtime via PrismaPg adapter)
+DIRECT_URL        — direct Supabase URL (used by prisma.config.ts for migrations)
+SESSION_SECRET    — secret for JWT signing (required in production)
+NEXT_PUBLIC_URL   — full app URL (e.g. https://levelup-platform.vercel.app) — used to fetch internal GraphQL API
 ```
-`SESSION_SECRET` is not yet in `.env` — add it before deploying to production.
 
 ## Prisma Notes (v7 — breaking changes)
 - `url`/`directUrl` are **not** in `schema.prisma`. They go in `prisma.config.ts`.
@@ -138,9 +188,12 @@ SESSION_SECRET — secret for JWT signing (set in production, has fallback for d
 - **Premium** button (gold gradient, Crown icon) shown on all pages, but **hidden when `isPremium === true`**
 - Toast notifications via **sonner**: "Account created!" on register, "Welcome back!" on login, "Logged out successfully" on logout
 - Layout: `grid-cols-3` — logo left, "Current lvl" truly centered, nav right
+- **Styling (redesign):** no hard `border-b`. The header is translucent + blurred (`bg-background/75 backdrop-blur-xl`); the bottom edge is a faint warm gradient line (`bg-linear-to-r ... via-orange-500/20 ...`), NOT a solid divider — an earlier orange radial bloom under it was removed because it washed out page text. All nav/icon/Premium buttons have smooth hover (`transition-all duration-300 ease-out`, scale/lift + orange tint/glow); do not reintroduce `transition-none` on the About/Lessons buttons.
 
 ## Global Styles (`src/app/globals.css`)
-- `html { font-size: 110% }` — all rem-based Tailwind sizes are scaled up 10% site-wide
+- `html { font-size: 110% }` — all rem-based Tailwind sizes are scaled up 10% site-wide (exact-px values like `h-[10px]`/`w-[3px]` are intentional where rem scaling would distort them)
+- `@theme inline` maps `--font-sans` → `var(--font-geist-sans)` and `--font-mono` → `var(--font-geist-mono)` (loaded via next/font in layout.tsx). Do NOT revert to the old self-referential `--font-sans: var(--font-sans)` — it silently drops Geist site-wide
+- Global `--border` is near-black (non-standard for shadcn light theme) and applied to every element via `* { @apply border-border }` — avoid relying on the bare `border` token for new surfaces
 
 ## isLoaded Convention
 `useUserStore.isLoaded` is `true` only when a real user session exists and user data was loaded from DB. Use it as the "is logged in" check throughout the UI.

@@ -53,11 +53,11 @@ export default function ContentBlockForm({ initial }: { initial?: BlockData }) {
     })
   }
 
-  const inputCls = "w-full border border-border rounded-lg px-3 py-2 text-sm bg-background text-foreground outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-  const labelCls = "block text-sm font-medium text-foreground mb-1"
+  const inputCls = "w-full rounded-lg border border-black/10 bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-white/15"
+  const labelCls = "mb-1 block text-sm font-medium text-foreground"
 
   return (
-    <div className="bg-card rounded-xl shadow-sm border border-border p-6 space-y-5 max-w-2xl">
+    <div className="max-w-2xl space-y-5 rounded-xl border border-black/10 bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_40px_-28px_rgba(249,115,22,0.25)] dark:border-white/10">
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className={labelCls}>Lesson</label>
@@ -120,14 +120,14 @@ export default function ContentBlockForm({ initial }: { initial?: BlockData }) {
           type="button"
           onClick={handleSubmit}
           disabled={isPending}
-          className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-lg text-sm font-semibold disabled:opacity-60 transition-colors"
+          className="cursor-pointer rounded-lg bg-orange-500 px-5 py-2 text-sm font-semibold text-white shadow-[0_8px_24px_-10px_rgba(249,115,22,0.6)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-orange-600 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60"
         >
           {isPending ? "Saving..." : initial?.id ? "Update Block" : "Create Block"}
         </button>
         <button
           type="button"
           onClick={() => router.push("/admin/content-blocks")}
-          className="bg-muted hover:bg-accent text-foreground px-5 py-2 rounded-lg text-sm font-medium transition-colors border border-border"
+          className="cursor-pointer rounded-lg border border-black/10 px-5 py-2 text-sm font-medium text-foreground transition-all duration-200 hover:bg-black/5 active:scale-[0.98] dark:border-white/15 dark:hover:bg-white/5"
         >
           Cancel
         </button>

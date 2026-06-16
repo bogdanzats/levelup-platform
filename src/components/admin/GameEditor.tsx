@@ -25,8 +25,8 @@ const EMPTY_QUESTION: GameQuestion = {
   correct: 0,
 }
 
-const inputCls = "w-full border border-border rounded-lg px-3 py-2 text-sm bg-background text-foreground outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-const labelCls = "block text-xs font-medium text-muted-foreground mb-1"
+const inputCls = "w-full rounded-lg border border-black/10 bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-white/15"
+const labelCls = "mb-1 block text-xs font-medium text-muted-foreground"
 
 export default function GameEditor({ value, onChange }: Props) {
   const questions = value.questions ?? []
@@ -56,15 +56,15 @@ export default function GameEditor({ value, onChange }: Props) {
       )}
 
       {questions.map((q, qi) => (
-        <div key={qi} className="border border-border rounded-xl p-4 space-y-4 bg-muted/20">
+        <div key={qi} className="space-y-4 rounded-xl border border-black/10 bg-black/2 p-4 dark:border-white/10 dark:bg-white/2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-foreground">Question {qi + 1}</span>
+            <span className="font-mono text-sm font-semibold text-foreground">Question {qi + 1}</span>
             <button
               type="button"
               onClick={() => removeQuestion(qi)}
-              className="text-muted-foreground hover:text-red-500 transition-colors"
+              className="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-all duration-200 hover:bg-black/5 hover:text-red-500 active:scale-95 dark:hover:bg-white/10"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="h-4 w-4" />
             </button>
           </div>
 

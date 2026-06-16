@@ -3,8 +3,16 @@
 import { useState } from "react"
 import { useUserStore } from "@/store/useUserStore"
 import dynamic from 'next/dynamic'
-import { Lightbulb, CheckCircle2, AlertTriangle, Eye } from 'lucide-react'
+import { Lightbulb, CheckCircle2, AlertTriangle, Eye, BadgeCheck } from 'lucide-react'
 import { completeExerciseAction } from "@/app/actions/user"
+import {
+  ExerciseFrame,
+  TaskHeader,
+  CompletedCard,
+  RewardBanner,
+  ErrorBanner,
+  useShake,
+} from "@/components/RewardEffects"
 
 const CodeEditor = dynamic(
   () => import('@uiw/react-textarea-code-editor').then((mod) => mod.default),
@@ -17,23 +25,30 @@ interface Exercise {
   initialCode: string
   correctCode: string
   hintText: string
+  xpReward: number
 }
 
 export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
   const [code, setCode] = useState(exercise.initialCode)
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
-  
+
   const [showHint, setShowHint] = useState(false)
   const [showSolution, setShowSolution] = useState(false)
   const [usedHint, setUsedHint] = useState(false)
   const [usedSolution, setUsedSolution] = useState(false)
-  
+
   const completedIds = useUserStore((state) => state.completedIds)
   const addCompletedId = useUserStore((state) => state.addCompletedId)
   const isCompleted = completedIds.includes(exercise.id)
   const addXp = useUserStore((state) => state.addXp)
 
-  
+  const { controls: shakeControls, shake } = useShake()
+
+  // Reward shrinks as the player leans on hints / the solution.
+  // Full reward (clean solve) → −40% with a hint → a small floor when the solution is revealed.
+  const solutionReward = Math.max(1, Math.floor(exercise.xpReward * 0.1))
+  const hintReward = Math.max(1, Math.floor(exercise.xpReward * 0.6))
+  const reward = usedSolution ? solutionReward : usedHint ? hintReward : exercise.xpReward
 
   const checkAnswer = async () => {
     if (isCompleted) return;
@@ -42,7 +57,6 @@ export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
 
     if (normalize(code) === normalize(exercise.correctCode)) {
       try {
-        const reward = usedSolution ? 5 : (usedHint ? 30 : 50)
         const result = await completeExerciseAction(exercise.id, reward)
 
         if (result.success) {
@@ -57,6 +71,7 @@ export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
       }
     } else {
       setStatus("error")
+      shake()
     }
   };
 
@@ -67,22 +82,21 @@ export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
     setStatus("idle")
   }
 
+  // Persisted completed state from a previous session.
+  if (isCompleted && status !== "success") {
+    return <CompletedCard icon={BadgeCheck} label="// bug fix" task={exercise.task} />
+  }
+
   return (
-    <div className="mt-8 rounded-3xl bg-slate-950 p-7 shadow-2xl border border-slate-800">
-      <div className="flex items-start gap-3 mb-5 border-b border-slate-800 pb-5">
-        <Lightbulb className="w-6 h-6 text-orange-400 mt-1 shrink-0" />
-        <div>
-            <h3 className="text-xl font-bold text-white tracking-tight">Task</h3>
-            <p className="text-slate-300 mt-1 leading-relaxed">{exercise.task}</p>
-        </div>
-      </div>
-      
-      <div className="relative rounded-2xl border-2 border-slate-700 bg-[#1e1e1e] overflow-hidden focus-within:border-orange-500 transition-colors">
-        <div className="absolute top-0 left-0 right-0 h-8 bg-slate-800 flex items-center px-4 gap-1.5 border-b border-slate-700 z-5">
+    <ExerciseFrame shakeControls={shakeControls}>
+      <TaskHeader icon={Lightbulb} label="// bug fix" task={exercise.task} reward={reward} />
+
+      <div className="relative rounded-2xl border-2 border-white/10 bg-[#1e1e1e] overflow-hidden focus-within:border-orange-500 transition-colors">
+        <div className="absolute top-0 left-0 right-0 h-8 bg-zinc-900 flex items-center px-4 gap-1.5 border-b border-white/10 z-5">
             <div className="w-3 h-3 rounded-full bg-red-500"/>
             <div className="w-3 h-3 rounded-full bg-yellow-400"/>
             <div className="w-3 h-3 rounded-full bg-green-500"/>
-            <span className="text-xs text-slate-400 ml-2 font-mono">index.html</span>
+            <span className="text-xs text-zinc-400 ml-2 font-mono">index.html</span>
         </div>
         <div className="pt-8">
             <CodeEditor
@@ -101,72 +115,70 @@ export default function InteractiveCode({ exercise }: { exercise: Exercise }) {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-6">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
         <div className="flex gap-3">
             <button
                 onClick={checkAnswer}
-                className="flex items-center gap-2.5 rounded-2xl bg-orange-500 px-7 py-3 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-md cursor-pointer"
+                className="flex items-center gap-2.5 rounded-2xl bg-orange-500 px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-orange-600 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 cursor-pointer"
             >
                 <CheckCircle2 className="w-5 h-5" />
-                Check Solution
+                Check solution
             </button>
-            
+
             <button
                 onClick={() => { setShowHint(!showHint); setUsedHint(true); setShowSolution(false); }}
-                className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer"
+                className="flex items-center gap-2 rounded-2xl bg-zinc-800 px-5 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-zinc-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 cursor-pointer"
             >
                 <Lightbulb className="w-4 h-4 text-orange-400" />
-                {showHint ? "Hide Hint" : "Hint (-20 XP)"}
+                {showHint ? "Hide hint" : "Hint (-40% XP)"}
             </button>
         </div>
 
         <button
             onClick={() => { setShowSolution(true); setShowHint(false); }}
-            className="flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer"
+            className="flex items-center gap-2 rounded-2xl bg-zinc-800 px-5 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-zinc-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 cursor-pointer"
         >
-            <Eye className="w-4 h-4 text-slate-400" />
-            Show Solution (-45 XP)
+            <Eye className="w-4 h-4 text-zinc-400" />
+            Show solution
         </button>
       </div>
 
       {showHint && (
-        <div className="mt-5 rounded-2xl border border-slate-700 bg-slate-900 p-5 leading-relaxed text-slate-300 text-sm">
-            <div className="flex items-center gap-2.5 text-orange-400 font-bold mb-2">
-                <Lightbulb className="w-5 h-5"/>
-                Think About This:
+        <div className="mt-5 rounded-2xl border border-white/10 bg-zinc-900 p-5 leading-relaxed text-zinc-300 text-sm">
+            <div className="flex items-center gap-2.5 text-orange-400 font-bold mb-2 font-mono text-xs uppercase tracking-wider">
+                <Lightbulb className="w-4 h-4"/>
+                Think about this
             </div>
             {exercise.hintText}
         </div>
       )}
 
       {showSolution && (
-        <div className="mt-5 rounded-2xl border-2 border-red-900 bg-red-950 p-6">
+        <div className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/10 p-6">
             <div className="flex items-center gap-3 text-red-300 font-bold mb-3">
                 <AlertTriangle className="w-6 h-6"/>
                 <h4 className="text-lg">Are you sure?</h4>
             </div>
-            <p className="text-red-200 text-sm leading-relaxed mb-4">
-                This will overwrite your code and give you only 5 XP.
+            <p className="text-red-200/80 text-sm leading-relaxed mb-4">
+                This will overwrite your code and give you only {solutionReward} XP.
             </p>
             <div className="flex gap-3">
-                <button onClick={revealSolution} className="rounded-xl bg-red-600 px-5 py-2 text-sm font-bold text-white hover:bg-red-700 cursor-pointer">Yes, Show Answer</button>
-                <button onClick={() => setShowSolution(false)} className="rounded-xl bg-slate-700 px-5 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-600 cursor-pointer">Cancel</button>
+                <button onClick={revealSolution} className="rounded-xl bg-red-600 px-5 py-2 text-sm font-bold text-white transition hover:bg-red-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 cursor-pointer">Yes, show answer</button>
+                <button onClick={() => setShowSolution(false)} className="rounded-xl bg-zinc-700 px-5 py-2 text-sm font-semibold text-zinc-200 transition hover:bg-zinc-600 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 cursor-pointer">Cancel</button>
             </div>
         </div>
       )}
 
       {status === "success" && (
-        <div className="mt-5 rounded-2xl bg-green-950 border border-green-800 p-5 text-green-300 flex items-center gap-3 font-bold">
-            <CheckCircle2 className="w-6 h-6" />
-            Perfect! You've earned +{usedSolution ? 5 : (usedHint ? 30 : 50)} XP!
-        </div>
+        <RewardBanner
+          xp={reward}
+          title="Nice fix."
+          note="Exercise complete — XP added to your run."
+        />
       )}
       {status === "error" && (
-        <div className="mt-5 rounded-2xl bg-red-950 border border-red-800 p-5 text-red-300 flex items-center gap-3 font-bold">
-            <AlertTriangle className="w-6 h-6" />
-            Check closing tags or structure!
-        </div>
+        <ErrorBanner message="Not quite — check your closing tags or structure." />
       )}
-    </div>
+    </ExerciseFrame>
   )
 }

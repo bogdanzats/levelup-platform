@@ -28,6 +28,8 @@ function formatDate(date: Date | null) {
   return new Date(date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
 }
 
+const iconBtn = "flex size-7 cursor-pointer items-center justify-center rounded-md transition-all duration-200 hover:bg-black/5 active:scale-95 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-white/10"
+
 function UserRow({ user, onRefresh }: { user: AdminUser; onRefresh: () => void }) {
   const [isPending, startTransition] = useTransition()
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -50,9 +52,9 @@ function UserRow({ user, onRefresh }: { user: AdminUser; onRefresh: () => void }
   const isDeactivated = user.deactivatedAt !== null
 
   return (
-    <tr className={`border-b border-border text-sm ${isDeactivated ? "opacity-50" : ""}`}>
+    <tr className={`border-b border-black/5 text-sm transition-colors hover:bg-black/2 dark:border-white/5 dark:hover:bg-white/2 ${isDeactivated ? "opacity-50" : ""}`}>
       {/* Name */}
-      <td className="py-3 px-4">
+      <td className="px-4 py-3">
         <div className="flex items-center gap-2">
           {editing ? (
             <div className="flex items-center gap-1">
@@ -61,52 +63,51 @@ function UserRow({ user, onRefresh }: { user: AdminUser; onRefresh: () => void }
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") handleRename(); if (e.key === "Escape") setEditing(false) }}
-                className="border border-border rounded px-2 py-0.5 text-sm w-32 bg-background text-foreground"
+                className="w-32 rounded-md border border-black/10 bg-background px-2 py-0.5 text-sm text-foreground outline-none focus:border-orange-500 dark:border-white/15"
               />
-              <button onClick={handleRename} className="text-green-500 hover:text-green-600 cursor-pointer"><Check size={14} /></button>
-              <button onClick={() => setEditing(false)} className="text-muted-foreground hover:text-foreground cursor-pointer"><X size={14} /></button>
+              <button onClick={handleRename} className={`${iconBtn} text-emerald-500`}><Check size={14} /></button>
+              <button onClick={() => setEditing(false)} className={`${iconBtn} text-muted-foreground`}><X size={14} /></button>
             </div>
           ) : (
             <>
               <span className="font-medium text-foreground">{user.name}</span>
               {user.isPremium && <Crown size={14} className="text-orange-500" />}
-              <button onClick={() => setEditing(true)} className="text-muted-foreground/40 hover:text-muted-foreground ml-1 cursor-pointer"><Pencil size={12} /></button>
+              <button onClick={() => setEditing(true)} className={`${iconBtn} ml-1 text-muted-foreground/40 hover:text-foreground`}><Pencil size={12} /></button>
             </>
           )}
         </div>
-        <div className="text-xs text-muted-foreground">{user.email}</div>
+        <div className="font-mono text-xs text-muted-foreground">{user.email}</div>
       </td>
 
       {/* Level / XP */}
-      <td className="py-3 px-4 text-foreground">
-        Lvl {user.level} <span className="text-xs text-muted-foreground">/ {user.xp} XP</span>
+      <td className="px-4 py-3 font-mono text-foreground tabular-nums">
+        Lvl {Math.floor(user.xp / 100) + 1} <span className="text-xs text-muted-foreground">/ {user.xp} XP</span>
       </td>
 
       {/* Exercises */}
-      <td className="py-3 px-4 text-foreground">{user.exerciseCount}</td>
+      <td className="px-4 py-3 font-mono text-foreground tabular-nums">{user.exerciseCount}</td>
 
       {/* Last active */}
-      <td className="py-3 px-4 text-muted-foreground text-xs">{formatDate(user.lastActive)}</td>
+      <td className="px-4 py-3 font-mono text-xs text-muted-foreground tabular-nums">{formatDate(user.lastActive)}</td>
 
       {/* Status */}
-      <td className="py-3 px-4">
-        <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-          isDeactivated ? "bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400" : "bg-green-100 text-green-600 dark:bg-green-950 dark:text-green-400"
-        }`}>
-          {isDeactivated ? "Deactivated" : "Active"}
+      <td className="px-4 py-3">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+          <span className={`size-1.5 rounded-full ${isDeactivated ? "bg-red-500" : "bg-emerald-500"}`} />
+          <span className={isDeactivated ? "text-red-500" : "text-emerald-600 dark:text-emerald-400"}>
+            {isDeactivated ? "Deactivated" : "Active"}
+          </span>
         </span>
       </td>
 
       {/* Actions */}
-      <td className="py-3 px-4">
-        <div className="flex items-center gap-2">
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-1">
           <button
             title={user.isPremium ? "Remove premium" : "Grant premium"}
             disabled={isPending}
             onClick={() => run(() => togglePremiumAction(user.id, !user.isPremium))}
-            className={`p-1.5 rounded transition-colors ${
-              user.isPremium ? "text-orange-500 hover:text-orange-600" : "text-muted-foreground/40 hover:text-orange-500"
-            }`}
+            className={`${iconBtn} ${user.isPremium ? "text-orange-500" : "text-muted-foreground/40 hover:text-orange-500"}`}
           >
             <Crown size={15} />
           </button>
@@ -116,7 +117,7 @@ function UserRow({ user, onRefresh }: { user: AdminUser; onRefresh: () => void }
               title="Reactivate"
               disabled={isPending}
               onClick={() => run(() => reactivateUserAction(user.id))}
-              className="p-1.5 rounded text-muted-foreground hover:text-green-500 transition-colors"
+              className={`${iconBtn} text-muted-foreground hover:text-emerald-500`}
             >
               <UserCheck size={15} />
             </button>
@@ -125,30 +126,30 @@ function UserRow({ user, onRefresh }: { user: AdminUser; onRefresh: () => void }
               title="Deactivate"
               disabled={isPending}
               onClick={() => run(() => deactivateUserAction(user.id))}
-              className="p-1.5 rounded text-muted-foreground hover:text-yellow-500 transition-colors"
+              className={`${iconBtn} text-muted-foreground hover:text-yellow-500`}
             >
               <UserX size={15} />
             </button>
           )}
 
           {confirmDelete ? (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5 pl-1">
               <span className="text-xs text-red-500">Sure?</span>
               <button
                 disabled={isPending}
                 onClick={() => run(() => deleteUserAction(user.id))}
-                className="text-red-500 hover:text-red-600 text-xs font-semibold"
+                className="cursor-pointer text-xs font-semibold text-red-500 transition-colors hover:text-red-600"
               >
                 Yes
               </button>
-              <button onClick={() => setConfirmDelete(false)} className="text-muted-foreground hover:text-foreground text-xs cursor-pointer">No</button>
+              <button onClick={() => setConfirmDelete(false)} className="cursor-pointer text-xs text-muted-foreground transition-colors hover:text-foreground">No</button>
             </div>
           ) : (
             <button
               title="Delete"
               disabled={isPending || user.role === "ADMIN"}
               onClick={() => setConfirmDelete(true)}
-              className="p-1.5 rounded text-muted-foreground/40 hover:text-red-500 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className={`${iconBtn} text-muted-foreground/40 hover:text-red-500`}
             >
               <Trash2 size={15} />
             </button>
@@ -172,29 +173,31 @@ export default function UserTable({ initialUsers }: { initialUsers: AdminUser[] 
   }
 
   return (
-    <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
-      <table className="w-full">
-        <thead className="bg-muted border-b border-border">
-          <tr className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-            <th className="py-3 px-4">User</th>
-            <th className="py-3 px-4">Level / XP</th>
-            <th className="py-3 px-4">Exercises</th>
-            <th className="py-3 px-4">Last active</th>
-            <th className="py-3 px-4">Status</th>
-            <th className="py-3 px-4">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((u) => (
-            <UserRow key={u.id} user={u} onRefresh={refresh} />
-          ))}
-          {users.length === 0 && (
-            <tr>
-              <td colSpan={6} className="py-10 text-center text-muted-foreground text-sm">No users found.</td>
+    <div className="overflow-hidden rounded-xl border border-black/10 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_40px_-28px_rgba(249,115,22,0.25)] dark:border-white/10">
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="border-b border-black/10 bg-black/3 dark:border-white/10 dark:bg-white/3">
+            <tr className="text-left font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <th className="px-4 py-3">User</th>
+              <th className="px-4 py-3">Level / XP</th>
+              <th className="px-4 py-3">Exercises</th>
+              <th className="px-4 py-3">Last active</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Actions</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users.map((u) => (
+              <UserRow key={u.id} user={u} onRefresh={refresh} />
+            ))}
+            {users.length === 0 && (
+              <tr>
+                <td colSpan={6} className="py-10 text-center text-sm text-muted-foreground">No users found.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

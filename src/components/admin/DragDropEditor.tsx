@@ -48,7 +48,18 @@ export default function DragDropEditor({ value, onChange }: Props) {
     (match) => `[${match}]`
   )
 
-  const inputCls = "w-full border border-border rounded-lg px-3 py-2 text-sm bg-background text-foreground outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+  // Warn while editing so a blank-less (auto-completing) exercise is caught before saving.
+  const templateIds = [...value.template.matchAll(/\{\{(blank-\d+)\}\}/g)].map((m) => m[1])
+  const coveredIds = new Set(value.blanks.map((b) => b.id))
+  const hasUndetected = templateIds.some((id) => !coveredIds.has(id))
+  const warning =
+    templateIds.length === 0
+      ? "No {{blank-N}} placeholders in the template — there's nothing to drag into, so this exercise can't be solved."
+      : hasUndetected
+        ? 'Template changed — click "Detect blanks from template" to sync the answers.'
+        : null
+
+  const inputCls = "w-full rounded-lg border border-black/10 bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-white/15"
 
   return (
     <div className="space-y-4">
@@ -67,11 +78,17 @@ export default function DragDropEditor({ value, onChange }: Props) {
         <button
           type="button"
           onClick={detectBlanks}
-          className="mt-1 text-xs text-orange-500 hover:text-orange-600 font-medium"
+          className="mt-1 cursor-pointer text-xs font-medium text-orange-500 transition-colors hover:text-orange-600"
         >
           Detect blanks from template
         </button>
       </div>
+
+      {warning && (
+        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-600 dark:text-amber-400">
+          {warning}
+        </p>
+      )}
 
       {value.blanks.length > 0 && (
         <div>
@@ -99,10 +116,10 @@ export default function DragDropEditor({ value, onChange }: Props) {
           {value.options.map((opt) => (
             <span
               key={opt}
-              className="inline-flex items-center gap-1 bg-muted text-foreground text-sm px-3 py-1 rounded-full border border-border"
+              className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-black/5 px-3 py-1 font-mono text-sm text-foreground dark:border-white/10 dark:bg-white/10"
             >
               {opt}
-              <button type="button" onClick={() => removeOption(opt)} className="text-muted-foreground hover:text-red-500">
+              <button type="button" onClick={() => removeOption(opt)} className="cursor-pointer text-muted-foreground transition-colors hover:text-red-500">
                 <X size={12} />
               </button>
             </span>
@@ -120,7 +137,7 @@ export default function DragDropEditor({ value, onChange }: Props) {
           <button
             type="button"
             onClick={addOption}
-            className="flex items-center gap-1 bg-muted hover:bg-accent text-foreground text-sm px-3 py-1.5 rounded-lg transition-colors border border-border"
+            className="flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 px-3 py-1.5 text-sm text-foreground transition-all duration-200 hover:bg-black/5 active:scale-[0.98] dark:border-white/15 dark:hover:bg-white/5"
           >
             <Plus size={14} /> Add
           </button>
@@ -129,8 +146,8 @@ export default function DragDropEditor({ value, onChange }: Props) {
 
       {value.template && (
         <div>
-          <p className="text-sm font-medium text-foreground mb-1">Preview</p>
-          <pre className="bg-slate-900 text-slate-100 text-sm p-4 rounded-lg overflow-auto whitespace-pre-wrap">
+          <p className="mb-1 text-sm font-medium text-foreground">Preview</p>
+          <pre className="overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-zinc-950 p-4 font-mono text-sm text-zinc-100">
             {renderedPreview}
           </pre>
         </div>

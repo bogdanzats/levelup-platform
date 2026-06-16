@@ -60,7 +60,9 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-background border-b sticky top-0 z-10">
+    <header className="sticky top-0 z-10 bg-background/75 backdrop-blur-xl">
+      {/* Soft luminous edge — a faint warm hairline instead of a hard divider */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-px bg-linear-to-r from-transparent via-orange-500/20 to-transparent" />
       <div className="relative flex items-center justify-between px-3 sm:px-6 h-16">
         {/* Left — logo */}
         <Link href="/">
@@ -99,20 +101,20 @@ export default function Header() {
           {isHome && (
             <>
               <Button
-                className="bg-background transition-none -mr-3.75"
+                className="cursor-pointer bg-transparent text-foreground/70 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-orange-500/10 hover:text-foreground -mr-3.75"
                 onClick={() => document.querySelector("#about")?.scrollIntoView({ behavior: "smooth", block: "start" })}
               >
                 <Link href="#">
-                  <li className="cursor-pointer text-foreground/70 rounded-lg text-base sm:text-lg hover:text-foreground transition-all duration-200">About</li>
+                  <li className="cursor-pointer text-base sm:text-lg">About</li>
                 </Link>
               </Button>
 
               <Button
-                className="bg-background transition-none"
+                className="cursor-pointer bg-transparent text-foreground/70 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-orange-500/10 hover:text-foreground"
                 onClick={() => document.querySelector("#first-card")?.scrollIntoView({ behavior: "smooth", block: "start" })}
               >
                 <Link href="#">
-                  <li className="cursor-pointer text-foreground/70 p-1 text-base sm:text-lg hover:text-foreground transition-all duration-200">Lessons</li>
+                  <li className="cursor-pointer p-1 text-base sm:text-lg">Lessons</li>
                 </Link>
               </Button>
             </>
@@ -120,7 +122,7 @@ export default function Header() {
 
           {(!isLoaded || !isPremium) && (
             <li>
-              <Button className="cursor-pointer gap-1.5 bg-linear-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white border-0 font-semibold shadow-sm">
+              <Button className="cursor-pointer gap-1.5 bg-linear-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white border-0 font-semibold shadow-sm transition-all duration-300 ease-out hover:scale-105 hover:shadow-[0_0_22px_-4px_rgba(249,115,22,0.75)]">
                 <Crown className="w-4 h-4" />
                 <span className="hidden sm:inline">Premium</span>
               </Button>
@@ -133,7 +135,7 @@ export default function Header() {
                 <span className="sr-only">Theme</span>
               </Button>
             ) : (
-              <Button className="cursor-pointer" variant="outline" size="icon" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+              <Button className="cursor-pointer transition-all duration-300 ease-out hover:scale-110 hover:border-orange-500/50 hover:text-orange-500 hover:shadow-[0_0_18px_-2px_rgba(249,115,22,0.55)]" variant="outline" size="icon" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
                 <AnimatePresence mode="wait">
                   {theme === "light" ? (
                     <motion.span
@@ -166,7 +168,7 @@ export default function Header() {
           <Tooltip delayDuration={100} open={profileTooltipOpen} onOpenChange={setProfileTooltipOpen}>
             <TooltipTrigger asChild>
               <li onClick={() => setProfileTooltipOpen((prev) => !prev)}>
-                <Button className="cursor-pointer" variant="outline" size="icon">
+                <Button className="cursor-pointer transition-all duration-300 ease-out hover:scale-110 hover:border-orange-500/50 hover:text-orange-500 hover:shadow-[0_0_18px_-2px_rgba(249,115,22,0.55)]" variant="outline" size="icon">
                   <User />
                 </Button>
               </li>

@@ -6,6 +6,9 @@ An interactive coding learning platform. Students complete exercises, earn XP, a
 
 **Live demo:** https://levelup-platform.vercel.app/
 
+![Home page](public/screenshots/home_page.png)
+![Login window](public/screenshots/login_modal.png)
+
 ---
 
 ## What it does
@@ -33,6 +36,9 @@ Admins get a separate panel where they can manage users and create or edit exerc
 - **JWT** via jose for session cookies, **bcryptjs** for password hashing
 - **shadcn/ui** for base components, **Framer Motion** for animations
 - **sonner** for toast notifications
+- **GraphQL** via graphql-yoga — internal API at `/api/graphql` exposing platform stats and user queries; GraphiQL playground available in development
+
+![Admin panel](public/screenshots/admin_panel.png)
 
 ---
 
@@ -43,7 +49,7 @@ You'll need a PostgreSQL database — the easiest way is a free Supabase project
 Clone the repo and install dependencies:
 
 ```bash
-git clone https://github.com/your-username/levelup.git
+git clone https://github.com/bogdanzats/levelup-platform.git
 cd levelup
 npm install
 ```
