@@ -42,4 +42,13 @@ const { handleRequest } = createYoga({
   fetchAPI: { Response },
 })
 
-export { handleRequest as GET, handleRequest as POST }
+// Thin wrappers so the exports match Next 16's expected route-handler signature.
+// Yoga's `handleRequest` takes (request, context); these resolvers don't use the
+// context, so an empty object is enough.
+export function GET(request: Request) {
+  return handleRequest(request, {})
+}
+
+export function POST(request: Request) {
+  return handleRequest(request, {})
+}
